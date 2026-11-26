@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+
+{% block title %}: Log in{% endblock %}
+
+{% block main %}
+  <form class="auth-form" action="/login" method="post">
+    <h1>Log in</h1>
+    <input autocomplete="off" autofocus name="username" placeholder="Username" type="text">
+    <input name="password" placeholder="Password" type="password">
+    <button class="button" type="submit">Log in</button>
+    <p>No account yet? <a href="/register">Register</a></p>
+  </form>
+{% endblock %}

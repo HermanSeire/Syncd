@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+
+{% block title %}: Error{% endblock %}
+
+{% block main %}
+  <section class="hero">
+    <h1>{{ code }}</h1>
+    <h2>Sorry, {{ message }}.</h2>
+    <div class="actions">
+      <a class="button secondary" href="javascript:history.back()">Go back</a>
+    </div>
+  </section>
+{% endblock %}

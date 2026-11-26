@@ -38,3 +38,83 @@ nav {
 .nav-links a:hover {
   color: #000;
 }
+
+main {
+  padding: 64px 32px;
+}
+
+.hero {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: 40px;
+  margin-bottom: 12px;
+  color: #111;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: normal;
+  color: #555;
+  margin-bottom: 32px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 24px;
+  border: 1px solid #111;
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #333;
+}
+
+.button.secondary {
+  background: #fff;
+  color: #111;
+}
+
+.button.secondary:hover {
+  background: #f2f2f2;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.auth-form h1 {
+  font-size: 28px;
+  text-align: center;
+}
+
+.auth-form input {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.auth-form p {
+  text-align: center;
+  color: #555;
+  font-size: 14px;
+}

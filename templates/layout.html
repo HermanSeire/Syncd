@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syncd{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <nav>
+    <a class="logo" href="/">Syncd</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/contact">Contact</a></li>
+      {% if session["user_id"] %}
+        <li><a href="/logout">Log out</a></li>
+      {% else %}
+        <li><a href="/login">Log in</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <main>
+    {% block main %}{% endblock %}
+  </main>
+</body>
+</html>
