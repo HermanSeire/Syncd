@@ -5,7 +5,14 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Poppins", Arial, sans-serif;
+  background: #fff;
+  color: #111;
+}
+
+button,
+input {
+  font-family: inherit;
 }
 
 nav {
