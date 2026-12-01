@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" role="img" aria-label="Syncd">
+  <!--
+    Syncd logo mark: a heart as the head of a musical note, with one stem.
+
+    EDITING
+    * Colour: change fill on the <g> below (use currentColor to inherit text colour when inlined).
+    * Heart: path#heart. Its transform positions it; change rotate(-15 ...) to tilt it.
+    * Stem: rect#stem. x = horizontal position, height = how tall.
+  -->
+  <g fill="#2563eb">
+    <path id="heart"
+          transform="translate(2 66) rotate(-15 45 40) scale(0.9)"
+          d="M50 88 C22 68 4 52 4 32 C4 17 15 6 29 6 C39 6 46 12 50 21
+             C54 12 61 6 71 6 C85 6 96 17 96 32 C96 52 78 68 50 88 Z"/>
+    <rect id="stem" x="76" y="8" width="10" height="76" rx="5"/>
+  </g>
+</svg>

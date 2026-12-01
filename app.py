@@ -5,8 +5,7 @@ from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import connection
-from helpers import apology
-
+from helpers import apology, login_required
 # Load API keys (Spotify, Apple Music) from .env
 load_dotenv()
 
@@ -121,3 +120,17 @@ def logout():
 
     # Redirect user to home page
     return redirect("/")
+
+@app.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    rows = db.execute("SELECT username, bio FROM users WHERE id = ?", session["user_id"])
+    if request.method == "GET":
+        return render_template("profile.html", bio=rows[0]["bio"], username=rows[0]["username"])
+    else:
+        rows = db.execute("SELECT bio FROM users WHERE id = ?", session["user_id"])
+        if request.method == "POST":
+            bio = request.form.get("bio")
+            db.execute("UPDATE users SET bio = ? WHERE id = ?", bio, session["user_id"])
+            return redirect("/profile")
+

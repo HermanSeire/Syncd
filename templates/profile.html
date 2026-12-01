@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+
+{% block title %}: Profile{% endblock %}
+
+{% block main %}
+  <h1>Your profile</h1>
+  <br>
+  <p class="bio">Your bio: {{ bio }}</p>
+  <br>
+  <form class="auth-form" action="/profile" method="post">
+    <textarea name="bio" placeholder="Write your bio">{{ bio }}</textarea>
+    <button class="button.small" type="submit">Update bio</button>
+  </form>
+{% endblock %}

@@ -258,3 +258,12 @@ h2 {
     text-align: center;
   }
 }
+
+.button.small {
+  align-self: flex-start;
+}
+.bio {
+  white-space: pre-line;
+  max-width: 100ch;
+  overflow-wrap: break-word;
+}
