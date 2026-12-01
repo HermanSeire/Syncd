@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block title %}: Connect music{% endblock %}
+
+{% block main %}
+  <section class="connect">
+    <h1>Connect your music</h1>
+    <h2>Syncd matches you by what you actually listen to. Pick one service to connect.</h2>
+
+    {% if connection %}
+      <div class="connected-banner">
+        <div>
+          <p class="label">Connected</p>
+          <p class="value">{{ service_name }}{% if connection.display_name %} &middot; {{ connection.display_name }}{% endif %}</p>
+        </div>
+        <form action="/disconnect" method="post">
+          <button class="button secondary" type="submit">Disconnect</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="service-grid">
+      <div class="service-card{% if connection and connection.service == 'spotify' %} active{% endif %}">
+        <div class="service-icon spotify" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1 .25c-2.85-1.74-6.43-2.13-10.66-1.17a.75.75 0 1 1-.33-1.46c4.62-1.06 8.6-.6 11.74 1.33.36.22.47.68.25 1.05Zm1.47-3.26a.94.94 0 0 1-1.29.31c-3.26-2-8.23-2.59-12.09-1.42a.94.94 0 1 1-.54-1.8c4.4-1.33 9.88-.68 13.6 1.6.44.27.58.85.32 1.3Zm.13-3.4C15.18 8.33 8.73 8.12 5 9.25a1.12 1.12 0 1 1-.65-2.15c4.28-1.3 11.4-1.05 15.9 1.62a1.12 1.12 0 1 1-1.15 1.93Z"/></svg>
+        </div>
+        <h3>Spotify</h3>
+        <p>Sign in with Spotify to share your top artists and recent listening.</p>
+        {% if connection and connection.service == 'spotify' %}
+          <span class="status">Connected</span>
+        {% elif spotify_ready %}
+          <a class="button" href="/connect/spotify">
+            {% if connection %}Switch to Spotify{% else %}Connect Spotify{% endif %}
+          </a>
+        {% else %}
+          <span class="status muted">Not configured on this server</span>
+        {% endif %}
+      </div>
+
+      <div class="service-card{% if connection and connection.service == 'apple' %} active{% endif %}">
+        <div class="service-icon apple" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v11.55A4 4 0 1 0 11 18V8h6V3H9Z"/></svg>
+        </div>
+        <h3>Apple Music</h3>
+        <p>Sign in with your Apple ID to share your Apple Music library and history.</p>
+        {% if connection and connection.service == 'apple' %}
+          <span class="status">Connected</span>
+        {% elif apple_ready %}
+          <button class="button" id="apple-connect" type="button" disabled>
+            {% if connection %}Switch to Apple Music{% else %}Connect Apple Music{% endif %}
+          </button>
+          <p class="error" id="apple-error" hidden></p>
+        {% else %}
+          <span class="status muted">Not configured on this server</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if apple_ready and not (connection and connection.service == 'apple') %}
+    <script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" data-web-components async></script>
+    <script>
+      const appleButton = document.getElementById("apple-connect");
+      const appleError = document.getElementById("apple-error");
+
+      function showAppleError(message) {
+        appleError.textContent = message;
+        appleError.hidden = false;
+        appleButton.disabled = false;
+      }
+
+      document.addEventListener("musickitloaded", async () => {
+        try {
+          const response = await fetch("/connect/apple/developer-token");
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error);
+          await MusicKit.configure({
+            developerToken: data.token,
+            app: { name: "Syncd", build: "1.0.0" },
+          });
+          appleButton.disabled = false;
+        } catch (err) {
+          showAppleError(err.message || "Couldn't load Apple Music.");
+        }
+      });
+
+      appleButton.addEventListener("click", async () => {
+        appleButton.disabled = true;
+        appleError.hidden = true;
+        try {
+          // Opens Apple's sign-in window and returns a Music User Token
+          const musicUserToken = await MusicKit.getInstance().authorize();
+          const response = await fetch("/connect/apple", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ music_user_token: musicUserToken }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error);
+          window.location.reload();
+        } catch (err) {
+          showAppleError(err.message || "Apple Music sign-in was cancelled.");
+        }
+      });
+    </script>
+  {% endif %}
+{% endblock %}

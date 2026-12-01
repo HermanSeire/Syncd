@@ -125,3 +125,136 @@ h2 {
   color: #555;
   font-size: 14px;
 }
+
+/* Flash messages */
+.flash {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  padding: 12px 16px;
+  border: 1px solid #cfe8d5;
+  border-radius: 6px;
+  background: #f1faf3;
+  color: #1d5e2c;
+  text-align: center;
+}
+
+.flash.error {
+  border-color: #f1c9c9;
+  background: #fdf2f2;
+  color: #8a1f1f;
+}
+
+/* Connect music */
+.connect {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.connected-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.connected-banner .label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #777;
+}
+
+.connected-banner .value {
+  font-weight: 500;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+}
+
+.service-card.active {
+  border-color: #111;
+}
+
+.service-card h3 {
+  font-size: 20px;
+}
+
+.service-card p {
+  flex: 1;
+  color: #555;
+  font-size: 14px;
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  color: #fff;
+}
+
+.service-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.service-icon.spotify {
+  background: #1db954;
+}
+
+.service-icon.apple {
+  background: linear-gradient(135deg, #fa233b, #fb5c74);
+}
+
+.service-card .status {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d5e2c;
+}
+
+.service-card .status.muted {
+  font-weight: normal;
+  color: #888;
+}
+
+.service-card .error {
+  flex: none;
+  color: #8a1f1f;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 40px 16px;
+  }
+
+  .connected-banner {
+    flex-direction: column;
+    text-align: center;
+  }
+}

@@ -1,9 +1,14 @@
 from cs50 import SQL
+from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import connection
 from helpers import apology
+
+# Load API keys (Spotify, Apple Music) from .env
+load_dotenv()
 
 # Configure application
 app = Flask(__name__)
@@ -15,6 +20,9 @@ Session(app)
 
 # Configure CS50 Library to use SQLite database
 db = SQL("sqlite:///syncd.db")
+
+# Spotify / Apple Music connection routes (see connection.py)
+connection.init_app(app, db)
 
 
 @app.after_request

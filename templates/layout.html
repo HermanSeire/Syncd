@@ -17,6 +17,7 @@
       <li><a href="/about">About</a></li>
       <li><a href="/contact">Contact</a></li>
       {% if session["user_id"] %}
+        <li><a href="/connect">Connect music</a></li>
         <li><a href="/logout">Log out</a></li>
       {% else %}
         <li><a href="/login">Log in</a></li>
@@ -24,6 +25,11 @@
     </ul>
   </nav>
   <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
     {% block main %}{% endblock %}
   </main>
 </body>
