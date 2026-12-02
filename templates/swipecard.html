@@ -3,16 +3,23 @@
 {% block title %}: Swipe Card{% endblock %}
 
 {% block main %}
+  {% if user %}
     <div class="card">
       {% if user.photo %}
         <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo" width="100">
       {% endif %}
       <h1>{{ user.username }}</h1>
-      <p class="bio">Your bio: {{ user.bio }}</p>
+      <p class="bio">{{ user.bio }}</p>
       <form action="/swipecard" method="post" class="swipe-buttons">
         <input type="hidden" name="target_id" value="{{ user.id }}">
         <button class="button secondary" name="direction" value="0" type="submit">✕ Pass</button>
         <button class="button" name="direction" value="1" type="submit">♥ Like</button>
         </form>
     </div>
+  {% else %}
+    <div class="card">
+      <h1>There's no one left!</h1>
+      <p>It might be over for u bro...</p>
+    </div>
+  {% endif %}
 {% endblock %}

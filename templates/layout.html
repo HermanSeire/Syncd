@@ -13,10 +13,11 @@
   <nav>
     <a class="logo" href="/">Syncd</a>
     <ul class="nav-links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/profile">Profile</a></li>
-      <li><a href="/swipecard">Discover</a></li>
       {% if session["user_id"] %}
+        <li><a href="/">Home</a></li>
+        <li><a href="/profile">Profile</a></li>
+        <li><a href="/swipecard">Discover</a></li>
+        <li><a href="/matches">Matches</a></li>
         <li><a href="/connect">Connect music</a></li>
         <li><a href="/logout">Log out</a></li>
       {% else %}

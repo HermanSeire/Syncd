@@ -5,7 +5,7 @@
 {% block main %}
   <section class="connect">
     <h1>Connect your music</h1>
-    <h2>Syncd matches you by what you actually listen to. Pick one service to connect.</h2>
+    <h2>Syncd matches you by what you actually listen to. Connect your Spotify account.</h2>
 
     {% if connection %}
       <div class="connected-banner">
@@ -36,72 +36,6 @@
           <span class="status muted">Not configured on this server</span>
         {% endif %}
       </div>
-
-      <div class="service-card{% if connection and connection.service == 'apple' %} active{% endif %}">
-        <div class="service-icon apple" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 3v11.55A4 4 0 1 0 11 18V8h6V3H9Z"/></svg>
-        </div>
-        <h3>Apple Music</h3>
-        <p>Sign in with your Apple ID to share your Apple Music library and history.</p>
-        {% if connection and connection.service == 'apple' %}
-          <span class="status">Connected</span>
-        {% elif apple_ready %}
-          <button class="button" id="apple-connect" type="button" disabled>
-            {% if connection %}Switch to Apple Music{% else %}Connect Apple Music{% endif %}
-          </button>
-          <p class="error" id="apple-error" hidden></p>
-        {% else %}
-          <span class="status muted">Not configured on this server</span>
-        {% endif %}
-      </div>
     </div>
   </section>
-
-  {% if apple_ready and not (connection and connection.service == 'apple') %}
-    <script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" data-web-components async></script>
-    <script>
-      const appleButton = document.getElementById("apple-connect");
-      const appleError = document.getElementById("apple-error");
-
-      function showAppleError(message) {
-        appleError.textContent = message;
-        appleError.hidden = false;
-        appleButton.disabled = false;
-      }
-
-      document.addEventListener("musickitloaded", async () => {
-        try {
-          const response = await fetch("/connect/apple/developer-token");
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error);
-          await MusicKit.configure({
-            developerToken: data.token,
-            app: { name: "Syncd", build: "1.0.0" },
-          });
-          appleButton.disabled = false;
-        } catch (err) {
-          showAppleError(err.message || "Couldn't load Apple Music.");
-        }
-      });
-
-      appleButton.addEventListener("click", async () => {
-        appleButton.disabled = true;
-        appleError.hidden = true;
-        try {
-          // Opens Apple's sign-in window and returns a Music User Token
-          const musicUserToken = await MusicKit.getInstance().authorize();
-          const response = await fetch("/connect/apple", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ music_user_token: musicUserToken }),
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error);
-          window.location.reload();
-        } catch (err) {
-          showAppleError(err.message || "Apple Music sign-in was cancelled.");
-        }
-      });
-    </script>
-  {% endif %}
 {% endblock %}

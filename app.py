@@ -2,7 +2,7 @@ import os
 import uuid
 from cs50 import SQL
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, session
+from flask import Flask, flash, redirect, render_template, request, session
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -162,4 +162,19 @@ def swipecard():
         target_id = request.form.get("target_id")
         direction = request.form.get("direction")
         db.execute("INSERT INTO swipes (swiper_id, target_id, direction) VALUES (?, ?, ?)", session["user_id"], target_id, direction)
+        if direction == "1":
+                liked_back = db.execute("SELECT 1 FROM swipes WHERE swiper_id = ? AND target_id = ? AND direction = 1", target_id, session["user_id"])
+                if liked_back:
+                    flash("It's a match! You and {} liked each other.".format(rows[0]["username"]))
         return redirect("/swipecard")
+
+@app.route("/matches")
+@login_required
+def matches():
+    matches = db.execute("""
+        SELECT users.username, users.bio, users.photo FROM swipes AS mine
+        JOIN swipes AS theirs ON mine.target_id = theirs.swiper_id AND mine.swiper_id = theirs.target_id
+        JOIN users ON users.id = mine.target_id
+        WHERE mine.swiper_id = ? AND mine.direction = 1 AND theirs.direction = 1
+    """, session["user_id"])
+    return render_template("matches.html", matches=matches)
