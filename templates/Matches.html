@@ -9,8 +9,10 @@
             <div class="match">
             {% if match.photo %}
                 <img class="profilepic" src="/static/uploads/{{ match.photo }}" alt="">
+            {% else %}
+               <div class="noprofilepic"></div>
                 {% endif %}
-                <span>{{ match.username }}</span>
+                <a href="/chat/{{ match.username }}">{{ match.username }}</a>
             </div>
             {% else %}
             <p>No matches, it's fries bro</p>

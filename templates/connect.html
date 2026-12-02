@@ -5,7 +5,7 @@
 {% block main %}
   <section class="connect">
     <h1>Connect your music</h1>
-    <h2>Syncd matches you by what you actually listen to. Connect your Spotify account.</h2>
+    <h2>Syncd matches you with others based on your music taste.</h2>
 
     {% if connection %}
       <div class="connected-banner">
@@ -25,7 +25,7 @@
           <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Zm5.5 17.3a.75.75 0 0 1-1 .25c-2.85-1.74-6.43-2.13-10.66-1.17a.75.75 0 1 1-.33-1.46c4.62-1.06 8.6-.6 11.74 1.33.36.22.47.68.25 1.05Zm1.47-3.26a.94.94 0 0 1-1.29.31c-3.26-2-8.23-2.59-12.09-1.42a.94.94 0 1 1-.54-1.8c4.4-1.33 9.88-.68 13.6 1.6.44.27.58.85.32 1.3Zm.13-3.4C15.18 8.33 8.73 8.12 5 9.25a1.12 1.12 0 1 1-.65-2.15c4.28-1.3 11.4-1.05 15.9 1.62a1.12 1.12 0 1 1-1.15 1.93Z"/></svg>
         </div>
         <h3>Spotify</h3>
-        <p>Sign in with Spotify to share your top artists and recent listening.</p>
+        <p>Sign in with Spotify to share your music taste.</p>
         {% if connection and connection.service == 'spotify' %}
           <span class="status">Connected</span>
         {% elif spotify_ready %}

@@ -5,9 +5,12 @@
     <h1>Welcome to Syncd</h1>
     {% if username %}
       <h2>You're logged in as {{ username }}.</h2>
-
+      <div class="actions">
+        <a class="button" href="/swipecard">Start swiping</a>
+        <a class="button secondary" href="/matches">Your matches</a>
+      </div>
     {% else %}
-      <h2>Find Your Perfect Match!</h2>
+      <h2>Find Your Perfect Match! (based on your music taste)</h2>
       <div class="actions">
         <a class="button" href="/register">Register</a>
         <a class="button secondary" href="/login">Log in</a>

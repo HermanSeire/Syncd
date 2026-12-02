@@ -178,3 +178,32 @@ def matches():
         WHERE mine.swiper_id = ? AND mine.direction = 1 AND theirs.direction = 1
     """, session["user_id"])
     return render_template("matches.html", matches=matches)
+
+@app.route("/chat/<username>", methods=["GET", "POST"])
+@login_required
+def chat(username):
+    rows = db.execute("SELECT id FROM users WHERE username = ?", username)
+    if len(rows) != 1:
+        return apology("user not found", 404)
+    other_user_id = rows[0]["id"]
+    if not is_match(session["user_id"], other_user_id):
+        return apology("you are not matched with this user", 403)
+    if request.method == "POST":
+        body = request.form.get("message")
+        if not body:
+            return apology("must provide a message", 400)
+        if not body or len(body) > 500:
+            return apology("message must be between 1 and 500 characters", 400)
+        db.execute("INSERT INTO messages (sender_id, receiver_id, body) VALUES (?, ?, ?)", session["user_id"], other_user_id, body)
+        return redirect(f"/chat/{username}")
+    messages = db.execute("SELECT sender_id, receiver_id, body, sent_at FROM messages WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ORDER BY sent_at ASC", session["user_id"], other_user_id, other_user_id, session["user_id"])
+    return render_template("chat.html", messages=messages, username=username)
+
+def is_match(a, b):
+    rows = db.execute(
+        "SELECT 1 FROM swipes AS x JOIN swipes AS y "
+        "ON x.swiper_id = y.target_id AND x.target_id = y.swiper_id "
+        "WHERE x.swiper_id = ? AND x.target_id = ? AND x.direction = 1 AND y.direction = 1",
+        a, b
+    )
+    return len(rows) > 0

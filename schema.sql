@@ -28,3 +28,13 @@ CREATE TABLE swipes (swiper_id INTEGER NOT NULL,
     FOREIGN KEY (swiper_id) REFERENCES users (id),
     FOREIGN KEY (target_id) REFERENCES users (id)
     );
+
+CREATE TABLE messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL,
+    receiver_id INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users (id),
+    FOREIGN KEY (receiver_id) REFERENCES users (id)
+);
