@@ -19,3 +19,12 @@ CREATE TABLE music_connections (
     connected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id)
 );
+
+CREATE TABLE swipes (swiper_id INTEGER NOT NULL, 
+    target_id INTEGER NOT NULL, 
+    direction INTEGER NOT NULL CHECK (direction IN ('0', '1')), 
+    swiped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (swiper_id, target_id),
+    FOREIGN KEY (swiper_id) REFERENCES users (id),
+    FOREIGN KEY (target_id) REFERENCES users (id)
+    );

@@ -148,3 +148,18 @@ def photo():
 
     db.execute("UPDATE users SET photo = ? WHERE id = ?", filename, session["user_id"])
     return redirect("/profile")
+
+@app.route("/swipecard", methods=["GET", "POST"])
+@login_required
+def swipecard():
+    rows = db.execute("SELECT id, username, bio, photo FROM users WHERE id != ? AND id NOT IN (SELECT target_id FROM swipes WHERE swiper_id = ?)", session["user_id"], session["user_id"])
+    if request.method == "GET":
+        if not rows:
+            return render_template("swipecard.html", user=None)
+        else:
+            return render_template("swipecard.html", user=rows[0])
+    if request.method == "POST":
+        target_id = request.form.get("target_id")
+        direction = request.form.get("direction")
+        db.execute("INSERT INTO swipes (swiper_id, target_id, direction) VALUES (?, ?, ?)", session["user_id"], target_id, direction)
+        return redirect("/swipecard")
