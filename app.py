@@ -1,3 +1,5 @@
+import os
+import uuid
 from cs50 import SQL
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session
@@ -124,13 +126,25 @@ def logout():
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    rows = db.execute("SELECT username, bio FROM users WHERE id = ?", session["user_id"])
+    rows = db.execute("SELECT username, bio, photo FROM users WHERE id = ?", session["user_id"])
     if request.method == "GET":
-        return render_template("profile.html", bio=rows[0]["bio"], username=rows[0]["username"])
+        return render_template("profile.html", bio=rows[0]["bio"], photo=rows[0]["photo"], username=rows[0]["username"])
     else:
-        rows = db.execute("SELECT bio FROM users WHERE id = ?", session["user_id"])
+        rows = db.execute("SELECT bio, photo FROM users WHERE id = ?", session["user_id"])
         if request.method == "POST":
             bio = request.form.get("bio")
             db.execute("UPDATE users SET bio = ? WHERE id = ?", bio, session["user_id"])
             return redirect("/profile")
 
+@app.route("/photo", methods=["GET", "POST"])
+@login_required
+def photo():
+    file = request.files.get("photo")
+    if not file or file.filename == "":
+        return apology("must provide a photo", 400)
+
+    filename = f"{uuid.uuid4().hex}"
+    file.save(os.path.join("static","uploads",filename))
+
+    db.execute("UPDATE users SET photo = ? WHERE id = ?", filename, session["user_id"])
+    return redirect("/profile")

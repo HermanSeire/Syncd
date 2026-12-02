@@ -3,12 +3,21 @@
 {% block title %}: Profile{% endblock %}
 
 {% block main %}
-  <h1>Your profile</h1>
-  <br>
-  <p class="bio">Your bio: {{ bio }}</p>
-  <br>
-  <form class="auth-form" action="/profile" method="post">
-    <textarea name="bio" placeholder="Write your bio">{{ bio }}</textarea>
-    <button class="button.small" type="submit">Update bio</button>
-  </form>
+    <div class="card">
+    {% if photo %}
+        <img class="profilepic" src="/static/uploads/{{ photo }}" alt="Profile photo" width="100">
+    {% endif %}
+    <h1>{{ username }}</h1>
+    <p class="bio">Your bio: {{ bio }}</p>
+    <br>
+    <form action="/photo" method="post" enctype="multipart/form-data">
+        <input class="photo_input_button", type="file" name="photo" accept="image/*">
+        <button class="button-profile" type="submit">Update Profile Photo</button>
+    </form>
+    <br>
+    <form class="auth-form2" action="/profile" method="post">
+        <textarea name="bio" rows="5" maxlength="500" placeholder="Write something about yourself...">{{ bio }}</textarea>
+        <button class="button-profile" type="submit">Update bio</button>
+    </form>
+  </div>
 {% endblock %}

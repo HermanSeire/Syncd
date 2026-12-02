@@ -7,3 +7,4 @@ flask_session/
 *.db
 .claude/
 *.p8
+static/uploads/*
