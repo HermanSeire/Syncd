@@ -6,17 +6,28 @@
     <div class="card">
         <h1>Your Matches</h1>
         {% for match in matches %}
-            <div class="match">
-            {% if match.photo %}
-                <img class="profilepic" src="/static/uploads/{{ match.photo }}" alt="">
-            {% else %}
-               <div class="noprofilepic"></div>
+            <a class="match" href="/chat/{{ match.username }}">
+                {% if match.photo %}
+                    <img class="profilepic" src="/static/uploads/{{ match.photo }}" alt="">
+                {% else %}
+                    <div class="noprofilepic"></div>
                 {% endif %}
-                <a href="/chat/{{ match.username }}">{{ match.username }}</a>
-            </div>
-            {% else %}
+                <div class="match-text">
+                    <span class="match-name">{{ match.username }}</span>
+                    {% if match.last_body %}
+                        <span class="match-preview{% if match.unread %} unread{% endif %}">
+                            {% if match.last_sender == session["user_id"] %}You: {% endif %}{{ match.last_body | truncate(60) }}
+                        </span>
+                    {% else %}
+                        <span class="match-preview">Say hi! 👋</span>
+                    {% endif %}
+                </div>
+                {% if match.unread %}
+                    <span class="badge">{{ match.unread }}</span>
+                {% endif %}
+            </a>
+        {% else %}
             <p>No matches, it's fries bro</p>
-            {% endfor %}
-        </div>
+        {% endfor %}
     </div>
 {% endblock %}

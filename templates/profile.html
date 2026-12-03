@@ -6,9 +6,26 @@
     <div class="card">
     {% if photo %}
         <img class="profilepic" src="/static/uploads/{{ photo }}" alt="Profile photo" width="100">
+    {% else %}
+        <div class="noprofilepic"></div>
     {% endif %}
     <h1>{{ username }}</h1>
-    <p class="bio">Your bio: {{ bio }}</p>
+    {% if bio %}
+        <p class="bio">{{ bio }}</p>
+    {% else %}
+        <p class="muted">No bio yet. Write one below!</p>
+    {% endif %}
+    <br>
+    <h3>Your top artists</h3>
+    {% if top_artists %}
+        <ol class="artist-list">
+            {% for artist in top_artists %}
+                <li>{{ artist.name }}</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="muted">No music data yet. <a href="/connect">Connect Spotify</a> to see your top artists.</p>
+    {% endif %}
     <br>
     <form action="/photo" method="post" enctype="multipart/form-data">
         <input class="photo_input_button", type="file" name="photo" accept="image/*">
@@ -16,7 +33,7 @@
     </form>
     <br>
     <form class="auth-form2" action="/profile" method="post">
-        <textarea name="bio" rows="5" maxlength="500" placeholder="Write something about yourself...">{{ bio }}</textarea>
+        <textarea name="bio" rows="5" maxlength="500" placeholder="Write something about yourself...">{{ bio or "" }}</textarea>
         <button class="button-profile" type="submit">Update bio</button>
     </form>
   </div>

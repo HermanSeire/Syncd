@@ -17,7 +17,7 @@
         <li><a href="/">Home</a></li>
         <li><a href="/profile">Profile</a></li>
         <li><a href="/swipecard">Discover</a></li>
-        <li><a href="/matches">Matches</a></li>
+        <li><a href="/matches">Matches{% if unread_count %} <span class="badge">{{ unread_count }}</span>{% endif %}</a></li>
         <li><a href="/connect">Connect music</a></li>
         <li><a href="/logout">Log out</a></li>
       {% else %}

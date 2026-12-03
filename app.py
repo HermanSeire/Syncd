@@ -19,11 +19,35 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
+# Reject uploads bigger than 5 MB
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+# Profile photos: allowed file types and where they're saved
+ALLOWED_PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+UPLOAD_FOLDER = os.path.join("static", "uploads")
+
 # Configure CS50 Library to use SQLite database
 db = SQL("sqlite:///syncd.db")
 
 # Spotify / Apple Music connection routes (see connection.py)
 connection.init_app(app, db)
+
+
+@app.context_processor
+def inject_unread_count():
+    """Make the number of unread messages available on every page (for the nav badge)."""
+    if not session.get("user_id"):
+        return {"unread_count": 0}
+    rows = db.execute(
+        "SELECT COUNT(*) AS n FROM messages WHERE receiver_id = ? AND read_at IS NULL",
+        session["user_id"],
+    )
+    return {"unread_count": rows[0]["n"]}
+
+
+@app.errorhandler(413)
+def file_too_large(error):
+    return apology("photo must be smaller than 5 MB", 413)
 
 
 @app.after_request
@@ -128,7 +152,11 @@ def logout():
 def profile():
     rows = db.execute("SELECT username, bio, photo FROM users WHERE id = ?", session["user_id"])
     if request.method == "GET":
-        return render_template("profile.html", bio=rows[0]["bio"], photo=rows[0]["photo"], username=rows[0]["username"])
+        top_artists = db.execute(
+            "SELECT name FROM user_artists WHERE user_id = ? ORDER BY rank LIMIT 10",
+            session["user_id"],
+        )
+        return render_template("profile.html", bio=rows[0]["bio"], photo=rows[0]["photo"], username=rows[0]["username"], top_artists=top_artists)
     else:
         rows = db.execute("SELECT bio, photo FROM users WHERE id = ?", session["user_id"])
         if request.method == "POST":
@@ -136,15 +164,29 @@ def profile():
             db.execute("UPDATE users SET bio = ? WHERE id = ?", bio, session["user_id"])
             return redirect("/profile")
 
-@app.route("/photo", methods=["GET", "POST"])
+@app.route("/photo", methods=["POST"])
 @login_required
 def photo():
     file = request.files.get("photo")
     if not file or file.filename == "":
         return apology("must provide a photo", 400)
 
-    filename = f"{uuid.uuid4().hex}"
-    file.save(os.path.join("static","uploads",filename))
+    # Only accept image files, and keep their extension so browsers show them correctly
+    extension = os.path.splitext(file.filename)[1].lower()
+    if extension not in ALLOWED_PHOTO_TYPES:
+        return apology("photo must be a jpg, png, webp or gif", 400)
+
+    # Save under a random name so uploads can't clash or overwrite anything
+    filename = f"{uuid.uuid4().hex}{extension}"
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    file.save(os.path.join(UPLOAD_FOLDER, filename))
+
+    # Remove the user's previous photo so old files don't pile up
+    old = db.execute("SELECT photo FROM users WHERE id = ?", session["user_id"])
+    if old and old[0]["photo"]:
+        old_path = os.path.join(UPLOAD_FOLDER, os.path.basename(old[0]["photo"]))
+        if os.path.isfile(old_path):
+            os.remove(old_path)
 
     db.execute("UPDATE users SET photo = ? WHERE id = ?", filename, session["user_id"])
     return redirect("/profile")
@@ -160,26 +202,60 @@ def swipecard():
         if not rows:
             return render_template("swipecard.html", user=None)
         else:
-            return render_template("swipecard.html", user=rows[0])
+            user = rows[0]
+            user["shared"] = shared_artists(session["user_id"], user["id"])
+            return render_template("swipecard.html", user=user)
     if request.method == "POST":
         target_id = request.form.get("target_id")
         direction = request.form.get("direction")
-        db.execute("INSERT INTO swipes (swiper_id, target_id, direction) VALUES (?, ?, ?)", session["user_id"], target_id, direction)
+
+        # Check the form before saving anything
+        if direction not in ("0", "1"):
+            return apology("invalid swipe", 400)
+        try:
+            target_id = int(target_id)
+        except (TypeError, ValueError):
+            return apology("invalid swipe", 400)
+        if target_id == session["user_id"]:
+            return apology("you can't swipe on yourself", 400)
+        target = db.execute("SELECT username FROM users WHERE id = ?", target_id)
+        if not target:
+            return apology("user not found", 404)
+        already = db.execute("SELECT 1 FROM swipes WHERE swiper_id = ? AND target_id = ?", session["user_id"], target_id)
+        if already:
+            return redirect("/swipecard")
+
+        db.execute("INSERT INTO swipes (swiper_id, target_id, direction) VALUES (?, ?, ?)", session["user_id"], target_id, int(direction))
         if direction == "1":
-                liked_back = db.execute("SELECT 1 FROM swipes WHERE swiper_id = ? AND target_id = ? AND direction = 1", target_id, session["user_id"])
-                if liked_back:
-                    flash("It's a match! You and {} liked each other.".format(rows[0]["username"]))
+            liked_back = db.execute("SELECT 1 FROM swipes WHERE swiper_id = ? AND target_id = ? AND direction = 1", target_id, session["user_id"])
+            if liked_back:
+                flash("It's a match! You and {} liked each other.".format(target[0]["username"]))
         return redirect("/swipecard")
 
 @app.route("/matches")
 @login_required
 def matches():
+    me = session["user_id"]
     matches = db.execute("""
-        SELECT users.username, users.bio, users.photo FROM swipes AS mine
+        SELECT users.id, users.username, users.bio, users.photo,
+            -- Latest message between us (for the preview line)
+            (SELECT body FROM messages
+              WHERE (sender_id = ? AND receiver_id = users.id) OR (sender_id = users.id AND receiver_id = ?)
+              ORDER BY sent_at DESC, id DESC LIMIT 1) AS last_body,
+            (SELECT sender_id FROM messages
+              WHERE (sender_id = ? AND receiver_id = users.id) OR (sender_id = users.id AND receiver_id = ?)
+              ORDER BY sent_at DESC, id DESC LIMIT 1) AS last_sender,
+            (SELECT MAX(sent_at) FROM messages
+              WHERE (sender_id = ? AND receiver_id = users.id) OR (sender_id = users.id AND receiver_id = ?)) AS last_at,
+            -- Messages they sent me that I haven't opened yet
+            (SELECT COUNT(*) FROM messages
+              WHERE sender_id = users.id AND receiver_id = ? AND read_at IS NULL) AS unread
+        FROM swipes AS mine
         JOIN swipes AS theirs ON mine.target_id = theirs.swiper_id AND mine.swiper_id = theirs.target_id
         JOIN users ON users.id = mine.target_id
         WHERE mine.swiper_id = ? AND mine.direction = 1 AND theirs.direction = 1
-    """, session["user_id"])
+        ORDER BY COALESCE(last_at, MAX(mine.swiped_at, theirs.swiped_at)) DESC
+    """, me, me, me, me, me, me, me, me)
     return render_template("matches.html", matches=matches)
 
 @app.route("/chat/<username>", methods=["GET", "POST"])
@@ -192,14 +268,18 @@ def chat(username):
     if not is_match(session["user_id"], other_user_id):
         return apology("you are not matched with this user", 403)
     if request.method == "POST":
-        body = request.form.get("message")
-        if not body:
-            return apology("must provide a message", 400)
+        body = (request.form.get("message") or "").strip()
         if not body or len(body) > 500:
             return apology("message must be between 1 and 500 characters", 400)
         db.execute("INSERT INTO messages (sender_id, receiver_id, body) VALUES (?, ?, ?)", session["user_id"], other_user_id, body)
         return redirect(f"/chat/{username}")
-    messages = db.execute("SELECT sender_id, receiver_id, body, sent_at FROM messages WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ORDER BY sent_at ASC", session["user_id"], other_user_id, other_user_id, session["user_id"])
+
+    # Opening the chat marks their messages to me as read
+    db.execute(
+        "UPDATE messages SET read_at = CURRENT_TIMESTAMP WHERE sender_id = ? AND receiver_id = ? AND read_at IS NULL",
+        other_user_id, session["user_id"],
+    )
+    messages = db.execute("SELECT sender_id, receiver_id, body, sent_at FROM messages WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ORDER BY sent_at ASC, id ASC", session["user_id"], other_user_id, other_user_id, session["user_id"])
     return render_template("chat.html", messages=messages, username=username)
 
 def is_match(a, b):
@@ -223,6 +303,15 @@ def music_score(user_a, user_b):
 
     shared = artists_a & artists_b
     combined = artists_a | artists_b
-    if round(len(shared) / len(combined) * 100) == 0:
-        return ("No shared artists yet.")
     return round(len(shared) / len(combined) * 100)
+
+def shared_artists(user_a, user_b, limit=3):
+    """Names of artists both users listen to, best-ranked first (for "You both like ...")."""
+    rows = db.execute(
+        "SELECT a.name FROM user_artists AS a "
+        "JOIN user_artists AS b ON a.artist_id = b.artist_id "
+        "WHERE a.user_id = ? AND b.user_id = ? "
+        "ORDER BY a.rank + b.rank LIMIT ?",
+        user_a, user_b, limit
+    )
+    return [row["name"] for row in rows]

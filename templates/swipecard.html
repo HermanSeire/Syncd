@@ -7,16 +7,25 @@
     <div class="card">
       {% if user.photo %}
         <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo" width="100">
+      {% else %}
+        <div class="noprofilepic"></div>
       {% endif %}
       <h1>{{ user.username }}</h1>
-      {% if user.score is not none %}
-        <p>{{ user.score }}% music match</p>
+      {% if user.score is none %}
+        <p class="muted">No music data yet</p>
+      {% elif user.score > 0 %}
+        <p><strong>{{ user.score }}% music match</strong></p>
+        {% if user.shared %}
+          <p class="muted">You both like {{ user.shared | join(", ") }}</p>
+        {% endif %}
       {% else %}
-        <p>No music data yet</p>
+        <p class="muted">No shared artists yet</p>
       {% endif %}
       <br>
-      <p class="bio">{{ user.bio }}</p>
-      <br>
+      {% if user.bio %}
+        <p class="bio">{{ user.bio }}</p>
+        <br>
+      {% endif %}
       <form action="/swipecard" method="post" class="swipe-buttons">
         <input type="hidden" name="target_id" value="{{ user.id }}">
         <button class="button secondary" name="direction" value="0" type="submit">✕ Pass</button>

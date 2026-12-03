@@ -346,3 +346,101 @@ textarea {
   border-radius: 50%;
   background-color: #ccc;
 }
+
+/* Gray helper text */
+.muted {
+  color: #777;
+}
+
+/* Red number bubble for unread messages */
+.badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #e0245e;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Matches list: each row is a link to the chat */
+a.match {
+  color: #111;
+  text-decoration: none;
+}
+
+.match-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.match-name {
+  font-weight: 600;
+}
+
+.match-preview {
+  overflow: hidden;
+  color: #777;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.match-preview.unread {
+  color: #111;
+  font-weight: 600;
+}
+
+.match .noprofilepic {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+/* Chat bubbles: mine on the right, theirs on the left */
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  margin: 16px 0;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+
+.message.sent {
+  align-self: flex-end;
+  background: #111;
+  color: #fff;
+}
+
+.message.received {
+  align-self: flex-start;
+  background: #f0f0f0;
+}
+
+.timestamp {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.message-form input {
+  padding: 10px 12px;
+  border: 1px solid gray;
+  border-radius: 6px;
+}
+
+/* Top artists on the profile */
+.artist-list {
+  padding-left: 20px;
+  line-height: 1.8;
+}

@@ -128,9 +128,13 @@ def apple_developer_token():
 @login_required
 def connect():
     connection = get_connection(session["user_id"])
+    artist_count = db.execute(
+        "SELECT COUNT(*) AS n FROM user_artists WHERE user_id = ?", session["user_id"]
+    )[0]["n"]
     return render_template(
         "connect.html",
         connection=connection,
+        artist_count=artist_count,
         service_name=SERVICES.get(connection["service"]) if connection else None,
         spotify_ready=spotify_config() is not None,
         apple_ready=apple_config() is not None,
@@ -141,7 +145,25 @@ def connect():
 @login_required
 def disconnect():
     db.execute("DELETE FROM music_connections WHERE user_id = ?", session["user_id"])
+    db.execute("DELETE FROM user_artists WHERE user_id = ?", session["user_id"])
     flash("Music service disconnected.")
+    return redirect(url_for("connection.connect"))
+
+
+@bp.route("/connect/refresh", methods=["POST"])
+@login_required
+def refresh_music():
+    """Re-download the user's top artists from Spotify."""
+    connection = get_connection(session["user_id"])
+    if not connection or connection["service"] != "spotify":
+        flash("Connect Spotify first.", "error")
+        return redirect(url_for("connection.connect"))
+    try:
+        save_top_artists(session["user_id"])
+    except requests.RequestException:
+        flash("Couldn't reach Spotify. Please try again.", "error")
+        return redirect(url_for("connection.connect"))
+    flash("Your music was refreshed!")
     return redirect(url_for("connection.connect"))
 
 

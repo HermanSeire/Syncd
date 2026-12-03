@@ -5,7 +5,7 @@
 {% block main %}
     <div class="card">
         <h1>Chat with {{ username }}</h1>
-        <div class="chat-box">
+        <div class="chat-box" id="chat-box">
             {% for message in messages %}
                 <div class="message {% if message.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
                     <p>
@@ -15,11 +15,35 @@
                     </p>
                     <span class="timestamp">{{ message.sent_at }}</span>
                 </div>
+            {% else %}
+                <p class="muted">No messages yet. Say hi! 👋</p>
             {% endfor %}
         </div>
         <form action="/chat/{{ username }}" method="post" class="message-form">
-            <input type="text" name="message" placeholder="Type your message..." required>
-            <button type="submit">Send</button>
+            <input type="text" name="message" placeholder="Type your message..." maxlength="500" autocomplete="off" required autofocus>
+            <button class="button-profile" type="submit">Send</button>
         </form>
     </div>
+
+    <script>
+        // Check for new messages every 4 seconds without reloading the page.
+        // It fetches this same chat page, and if the messages changed, swaps them in.
+        const chatBox = document.getElementById("chat-box");
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        setInterval(async () => {
+            try {
+                const response = await fetch(window.location.href);
+                if (!response.ok) return;
+                const page = new DOMParser().parseFromString(await response.text(), "text/html");
+                const fresh = page.getElementById("chat-box");
+                if (fresh && fresh.innerHTML !== chatBox.innerHTML) {
+                    chatBox.innerHTML = fresh.innerHTML;
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (error) {
+                // Offline or server restarting: just try again next time
+            }
+        }, 4000);
+    </script>
 {% endblock %}

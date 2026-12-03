@@ -28,6 +28,10 @@
         <p>Sign in with Spotify to share your music taste.</p>
         {% if connection and connection.service == 'spotify' %}
           <span class="status">Connected</span>
+          <p class="muted">{{ artist_count }} top artist{% if artist_count != 1 %}s{% endif %} saved</p>
+          <form action="/connect/refresh" method="post">
+            <button class="button secondary" type="submit">Refresh my music</button>
+          </form>
         {% elif spotify_ready %}
           <a class="button" href="/connect/spotify">
             {% if connection %}Switch to Spotify{% else %}Connect Spotify{% endif %}
