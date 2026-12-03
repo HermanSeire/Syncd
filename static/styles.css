@@ -51,7 +51,7 @@ main {
 }
 
 .hero {
-  max-width: 640px;
+  max-width: 760px;
   margin: 0 auto;
   text-align: center;
 }
@@ -77,7 +77,7 @@ h2 {
 
 .button {
   display: inline-block;
-  padding: 10px 24px;
+  padding: 14px 30px;
   border: 1px solid #111;
   border-radius: 6px;
   background: #111;
@@ -104,7 +104,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 320px;
+  max-width: 420px;
   margin: 0 auto;
 }
 
@@ -114,7 +114,7 @@ h2 {
 }
 
 .auth-form input {
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 16px;
@@ -157,7 +157,7 @@ h2 {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
-  padding: 16px 20px;
+  padding: 22px 26px;
   border: 1px solid #e5e5e5;
   border-radius: 10px;
   text-align: left;
@@ -186,7 +186,7 @@ h2 {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 28px 24px;
+  padding: 36px 32px;
   border: 1px solid #e5e5e5;
   border-radius: 10px;
 }
@@ -261,7 +261,7 @@ h2 {
 
 .button-profile {
   display: inline-block;
-  padding: 5px 12px;
+  padding: 9px 18px;
   border: 1px solid #111;
   border-radius: 6px;
   background: #111;
@@ -292,16 +292,16 @@ h2 {
 }
 
 .card {
-  max-width: 560px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 32px;
+  padding: 44px;
   border: 1px solid gray;
   border-radius: 12px;
 }
 
 textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid gray;
   border-radius: 6px;
   font: inherit;
@@ -309,7 +309,7 @@ textarea {
 }
 
 .photo_input_button {
-  padding: 10px 12px;
+  padding: 14px 16px;
   font: inherit;
 }
 
@@ -317,13 +317,13 @@ textarea {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid #eee;
 }
 
 .match .profilepic {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
 }
 
 .match a {
@@ -336,7 +336,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 320px;
+  max-width: 100%;
   margin: 0;
 }
 
@@ -397,8 +397,8 @@ a.match {
 
 .match .noprofilepic {
   flex-shrink: 0;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
 }
 
 /* Chat bubbles: mine on the right, theirs on the left */
@@ -406,14 +406,14 @@ a.match {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 420px;
+  max-height: 520px;
   margin: 16px 0;
   overflow-y: auto;
 }
 
 .message {
   max-width: 75%;
-  padding: 8px 12px;
+  padding: 12px 16px;
   border-radius: 14px;
 }
 
@@ -434,7 +434,7 @@ a.match {
 }
 
 .message-form input {
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid gray;
   border-radius: 6px;
 }
@@ -448,7 +448,7 @@ a.match {
 /* Homepage "Finish your profile" box */
 .next-steps {
   margin: 0 auto 24px;
-  padding: 16px 20px;
+  padding: 24px 28px;
   border: 1px solid #e5e5e5;
   border-radius: 12px;
   text-align: left;
@@ -463,5 +463,5 @@ a.match {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 0;
+  padding: 12px 0;
 }
