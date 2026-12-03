@@ -62,11 +62,36 @@ def after_request(response):
 @app.route("/")
 def index():
     username = None
+    next_steps = []
     if session.get("user_id"):
-        rows = db.execute("SELECT username FROM users WHERE id = ?", session["user_id"])
+        rows = db.execute("SELECT username, bio, photo FROM users WHERE id = ?", session["user_id"])
         if rows:
             username = rows[0]["username"]
-    return render_template("index.html", username=username)
+
+            # Suggest what the user should do next, most important first
+            spotify = db.execute(
+                "SELECT 1 FROM music_connections WHERE user_id = ? AND service = 'spotify'",
+                session["user_id"],
+            )
+            if not spotify:
+                next_steps.append({
+                    "text": "Connect Spotify so we can match you by music taste",
+                    "link": "/connect",
+                    "button": "Connect Spotify",
+                })
+            if not rows[0]["photo"]:
+                next_steps.append({
+                    "text": "Add a profile photo",
+                    "link": "/profile",
+                    "button": "Add photo",
+                })
+            if not rows[0]["bio"]:
+                next_steps.append({
+                    "text": "Write a short bio",
+                    "link": "/profile",
+                    "button": "Write bio",
+                })
+    return render_template("index.html", username=username, next_steps=next_steps)
 
 
 @app.route("/about")

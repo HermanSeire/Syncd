@@ -5,6 +5,17 @@
     <h1>Welcome to Syncd</h1>
     {% if username %}
       <h2>You're logged in as {{ username }}.</h2>
+      {% if next_steps %}
+        <div class="next-steps">
+          <h3>Finish your profile</h3>
+          {% for step in next_steps %}
+            <div class="next-step">
+              <span>{{ step.text }}</span>
+              <a class="button-profile" href="{{ step.link }}">{{ step.button }}</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
       <div class="actions">
         <a class="button" href="/swipecard">Start swiping</a>
         <a class="button secondary" href="/matches">Your matches</a>
