@@ -27,14 +27,78 @@
         <p class="muted">No music data yet. <a href="/connect">Connect Spotify</a> to see your top artists.</p>
     {% endif %}
     <br>
+
+    {# 1. Profile picture (required) #}
+    <h3>Profile picture {% if photo %}<span class="step-done">&#10003;</span>{% endif %}</h3>
     <form action="/photo" method="post" enctype="multipart/form-data">
-        <input class="photo_input_button", type="file" name="photo" accept="image/*">
+        <input type="hidden" name="next" value="/profile">
+        <input class="photo_input_button" type="file" name="photo" accept="image/*" required>
         <button class="button-profile" type="submit">Update Profile Photo</button>
     </form>
     <br>
+
+    {# 2. More photos (at least 2). extra_photos comes from the user_photos table. #}
+    {% set extra = extra_photos or [] %}
+    <h3>
+        More photos ({{ extra | length }}/2)
+        {% if extra | length >= 2 %}<span class="step-done">&#10003;</span>{% endif %}
+    </h3>
+    {% if extra %}
+        <div class="photo-grid">
+            {% for p in extra %}
+                <img src="/static/uploads/{{ p.filename }}" alt="Photo {{ loop.index }}">
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Add at least 2 more photos so people can get to know you.</p>
+    {% endif %}
+    <form action="/photos" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="next" value="/profile">
+        <input class="photo_input_button" type="file" name="photos" accept="image/*" multiple required>
+        <button class="button-profile" type="submit">Add Photos</button>
+    </form>
+    <br>
+
+    {# 3. Bio (bio_min to bio_max characters; defaults used if app.py doesn't pass them) #}
+    {% set bio_min = bio_min or 200 %}
+    {% set bio_max = bio_max or 1000 %}
+    <h3>Bio {% if bio and bio|trim|length >= bio_min %}<span class="step-done">&#10003;</span>{% endif %}</h3>
     <form class="auth-form2" action="/profile" method="post">
-        <textarea name="bio" rows="5" maxlength="500" placeholder="Write something about yourself...">{{ bio or "" }}</textarea>
+        <textarea id="bio" name="bio" rows="8" minlength="{{ bio_min }}" maxlength="{{ bio_max }}" required
+                  placeholder="Tell people about yourself: at least {{ bio_min }} characters...">{{ bio or "" }}</textarea>
+        <p class="muted char-count"><span id="bio-count">0</span> / {{ bio_max }} &middot; at least {{ bio_min }}</p>
         <button class="button-profile" type="submit">Update bio</button>
     </form>
   </div>
+
+  <style>
+    .step-done { color: #1d5e2c; }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .photo-grid img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .char-count { text-align: right; font-size: 14px; }
+  </style>
+
+  <script>
+    // Live counter under the bio box: red until the minimum is reached
+    const bio = document.getElementById("bio");
+    const count = document.getElementById("bio-count");
+    const min = {{ bio_min }};
+    const update = () => {
+      const n = bio.value.trim().length;
+      count.textContent = n;
+      count.style.color = n < min ? "#8a1f1f" : "#1d5e2c";
+    };
+    bio.addEventListener("input", update);
+    update();
+  </script>
 {% endblock %}

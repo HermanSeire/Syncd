@@ -48,3 +48,11 @@ CREATE TABLE user_artists (
     PRIMARY KEY (user_id, artist_id),
     FOREIGN KEY (user_id) REFERENCES users (id)
 );
+
+CREATE TABLE user_photos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    filename TEXT NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);

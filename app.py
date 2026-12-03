@@ -19,8 +19,13 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
-# Reject uploads bigger than 5 MB
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+# Reject uploads bigger than 20 MB
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+
+# profile setup rules
+MIN_EXTRA_PHOTOS = 2
+BIO_MIN = 200
+BIO_MAX = 1000
 
 # Profile photos: allowed file types and where they're saved
 ALLOWED_PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
@@ -58,6 +63,17 @@ def after_request(response):
     response.headers["Pragma"] = "no-cache"
     return response
 
+# Pages an unfinished user is still allowed to use
+SETUP_ALLOWED = {"index", "profile", "photo", "photos", "static", "logout", "login", "register"}
+
+@app.before_request
+def require_profile_complete():
+    if (session.get("user_id")
+        and request.endpoint is not None
+        and request.endpoint not in SETUP_ALLOWED
+        and not profile_complete(session["user_id"])):
+        flash("Finish setting up your profile before using Syncd!")
+        return redirect("/profile")
 
 @app.route("/")
 def index():
@@ -85,9 +101,18 @@ def index():
                     "link": "/profile",
                     "button": "Add photo",
                 })
-            if not rows[0]["bio"]:
+            extra = db.execute(
+                "SELECT COUNT(*) AS n FROM user_photos WHERE user_id = ?", session["user_id"]
+            )[0]["n"]
+            if extra < MIN_EXTRA_PHOTOS:
                 next_steps.append({
-                    "text": "Write a short bio",
+                    "text": f"Add at least {MIN_EXTRA_PHOTOS} more photos",
+                    "link": "/profile",
+                    "button": "Add photos",
+                })
+            if len((rows[0]["bio"] or "").strip()) < BIO_MIN:
+                next_steps.append({
+                    "text": f"Write a bio of at least {BIO_MIN} characters",
                     "link": "/profile",
                     "button": "Write bio",
                 })
@@ -175,46 +200,83 @@ def logout():
 @app.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
+    if request.method == "POST":
+        bio = (request.form.get("bio") or "").strip()
+        if len(bio) < BIO_MIN or len(bio) > BIO_MAX:
+            return apology(f"Bio must be {BIO_MIN}-{BIO_MAX} characters (yours is {len(bio)})", 400)
+        db.execute("UPDATE users SET bio = ? WHERE id = ?", bio, session["user_id"])
+        return redirect("/profile")
+
     rows = db.execute("SELECT username, bio, photo FROM users WHERE id = ?", session["user_id"])
-    if request.method == "GET":
-        top_artists = db.execute(
-            "SELECT name FROM user_artists WHERE user_id = ? ORDER BY rank LIMIT 10",
-            session["user_id"],
-        )
-        return render_template("profile.html", bio=rows[0]["bio"], photo=rows[0]["photo"], username=rows[0]["username"], top_artists=top_artists)
-    else:
-        rows = db.execute("SELECT bio, photo FROM users WHERE id = ?", session["user_id"])
-        if request.method == "POST":
-            bio = request.form.get("bio")
-            db.execute("UPDATE users SET bio = ? WHERE id = ?", bio, session["user_id"])
-            return redirect("/profile")
+    top_artists = db.execute("SELECT name FROM user_artists WHERE user_id = ? ORDER BY rank LIMIT 10",
+    session["user_id"],
+    )
+    extra_photos = db.execute(
+        "SELECT filename FROM user_photos WHERE user_id = ? ORDER BY id",
+        session["user_id"],
+    )
+    return render_template(
+        "profile.html",
+        username=rows[0]["username"],
+        bio=rows[0]["bio"],
+        photo=rows[0]["photo"],
+        top_artists=top_artists,
+        extra_photos=extra_photos,
+        bio_min=BIO_MIN,
+        bio_max=BIO_MAX
+    )
 
-@app.route("/photo", methods=["POST"])
-@login_required
-def photo():
-    file = request.files.get("photo")
+def save_upload(file):
+    """Validate and save uploaded image. Returns the filename if successful, or None if invalid."""
     if not file or file.filename == "":
-        return apology("must provide a photo", 400)
-
+        return None
     # Only accept image files, and keep their extension so browsers show them correctly
     extension = os.path.splitext(file.filename)[1].lower()
     if extension not in ALLOWED_PHOTO_TYPES:
-        return apology("photo must be a jpg, png, webp or gif", 400)
-
+        return None
     # Save under a random name so uploads can't clash or overwrite anything
     filename = f"{uuid.uuid4().hex}{extension}"
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     file.save(os.path.join(UPLOAD_FOLDER, filename))
+    return filename
 
-    # Remove the user's previous photo so old files don't pile up
-    old = db.execute("SELECT photo FROM users WHERE id = ?", session["user_id"])
-    if old and old[0]["photo"]:
-        old_path = os.path.join(UPLOAD_FOLDER, os.path.basename(old[0]["photo"]))
+def back_to_page():
+    """Where to redirect after upload: the hidden 'next' field, but only if it is a page on syncd."""
+    page = request.form.get("next") or "/profile"
+    if not page.startswith("/") or page.startswith("//"):
+        page = "/profile"
+    return redirect(page)
+
+@app.route("/photo", methods=["POST"])
+@login_required
+def photo():
+    filename = save_upload(request.files.get("photo"))
+    if not filename:
+        return apology("Photo must be a jpg, png, webp or gif", 400)
+
+    old_photo = db.execute("SELECT photo FROM users WHERE id = ?", session["user_id"])
+    if old_photo and old_photo[0]["photo"]:
+        old_path = os.path.join(UPLOAD_FOLDER, os.path.basename(old_photo[0]["photo"]))
         if os.path.isfile(old_path):
             os.remove(old_path)
-
+    
     db.execute("UPDATE users SET photo = ? WHERE id = ?", filename, session["user_id"])
-    return redirect("/profile")
+    return back_to_page()
+
+@app.route("/photos", methods=["POST"])
+@login_required
+def photos():
+    saved = 0
+    for file in request.files.getlist("photos"):
+        filename = save_upload(file)
+        if filename:
+            db.execute("INSERT INTO user_photos (user_id, filename) VALUES (?, ?)", session["user_id"], filename)
+            saved += 1
+    if saved == 0:
+        return apology("Please upload at least one jpg, png, webp or gif", 400)
+    return back_to_page()
+
+
 
 @app.route("/swipecard", methods=["GET", "POST"])
 @login_required
@@ -340,3 +402,12 @@ def shared_artists(user_a, user_b, limit=3):
         user_a, user_b, limit
     )
     return [row["name"] for row in rows]
+
+def profile_complete(user_id):
+    """True when user has a profile photo at least 2 photos and a bio."""
+    user = db.execute("SELECT bio, photo FROM users WHERE id = ?", user_id)
+    if not user:
+        return False 
+    extra = db.execute("SELECT COUNT(*) AS n FROM user_photos WHERE user_id = ?", user_id
+    )[0]["n"]
+    return (bool(user[0]["photo"]) and len((user[0]["bio"] or "").strip()) >= BIO_MIN and extra >= MIN_EXTRA_PHOTOS)
