@@ -38,3 +38,12 @@ CREATE TABLE messages (
     FOREIGN KEY (sender_id) REFERENCES users (id),
     FOREIGN KEY (receiver_id) REFERENCES users (id)
 );
+
+CREATE TABLE user_artists (
+    user_id INTEGER NOT NULL,
+    artist_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    PRIMARY KEY (user_id, artist_id),
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);

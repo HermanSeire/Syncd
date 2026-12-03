@@ -218,6 +218,10 @@ def spotify_callback():
         external_id=profile.get("id"),
         display_name=profile.get("display_name") or profile.get("id"),
     )
+    try:
+        save_top_artists(session["user_id"])
+    except requests.RequestException:
+        flash("Connected, but couldn't load your top artists yet.", "error")
     flash("Spotify connected!")
     return redirect(url_for("connection.connect"))
 
@@ -299,3 +303,25 @@ def apple_save():
     )
     flash("Apple Music connected!")
     return jsonify(ok=True)
+
+def save_top_artists(user_id):
+    """Fetch the user's top 50 Spotify artists and store them."""
+    token = spotify_access_token(user_id)
+    if not token:
+        return
+
+    response = requests.get(
+        f"{SPOTIFY_API_URL}/me/top/artists",
+        headers={"Authorization": f"Bearer {token}"},
+        params={"limit": 50, "time_range": "medium_term"},
+        timeout=10,
+    )
+    response.raise_for_status()
+    artists = response.json().get("items", [])
+
+    db.execute("DELETE FROM user_artists WHERE user_id = ?", user_id)
+    for rank, artist in enumerate(artists, start=1):
+        db.execute(
+            "INSERT INTO user_artists (user_id, artist_id, name, rank) VALUES (?, ?, ?, ?)",
+            user_id, artist["id"], artist["name"], rank,
+        )

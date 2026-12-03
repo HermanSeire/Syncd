@@ -9,7 +9,14 @@
         <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo" width="100">
       {% endif %}
       <h1>{{ user.username }}</h1>
+      {% if user.score is not none %}
+        <p>{{ user.score }}% music match</p>
+      {% else %}
+        <p>No music data yet</p>
+      {% endif %}
+      <br>
       <p class="bio">{{ user.bio }}</p>
+      <br>
       <form action="/swipecard" method="post" class="swipe-buttons">
         <input type="hidden" name="target_id" value="{{ user.id }}">
         <button class="button secondary" name="direction" value="0" type="submit">✕ Pass</button>

@@ -154,6 +154,9 @@ def photo():
 def swipecard():
     rows = db.execute("SELECT id, username, bio, photo FROM users WHERE id != ? AND id NOT IN (SELECT target_id FROM swipes WHERE swiper_id = ?)", session["user_id"], session["user_id"])
     if request.method == "GET":
+        for row in rows:
+            row["score"] = music_score(session["user_id"], row["id"])
+        rows.sort(key=lambda row: row["score"] if row["score"] is not None else -1, reverse=True)
         if not rows:
             return render_template("swipecard.html", user=None)
         else:
@@ -207,3 +210,19 @@ def is_match(a, b):
         a, b
     )
     return len(rows) > 0
+
+def music_score(user_a, user_b):
+    rows_a = db.execute("SELECT artist_id FROM user_artists WHERE user_id = ?", user_a)
+    rows_b = db.execute("SELECT artist_id FROM user_artists WHERE user_id = ?", user_b)
+
+    artists_a = {row["artist_id"] for row in rows_a}
+    artists_b = {row["artist_id"] for row in rows_b}
+
+    if not artists_a or not artists_b:
+        return None
+
+    shared = artists_a & artists_b
+    combined = artists_a | artists_b
+    if round(len(shared) / len(combined) * 100) == 0:
+        return ("No shared artists yet.")
+    return round(len(shared) / len(combined) * 100)
