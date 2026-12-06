@@ -38,6 +38,7 @@ db = SQL("sqlite:///syncd.db")
 connection.init_app(app, db)
 
 
+# The following function was generated with the help of Claude to enhance appearance the messaging feature
 @app.context_processor
 def inject_unread_count():
     """Make the number of unread messages available on every page (for the nav badge)."""
@@ -71,11 +72,13 @@ def require_profile_complete():
     if (session.get("user_id")
         and request.endpoint is not None
         and request.endpoint not in SETUP_ALLOWED
+        # The following line was generated with the help of Claude
         and request.blueprint != "connection"  # Spotify pages (connection.py) are part of setup
         and not profile_complete(session["user_id"])):
         flash("Finish setting up your profile before using Syncd!")
         return redirect("/profile")
 
+# The following function was generated with the help of Claude to enhance the profile setup feature
 @app.route("/")
 def index():
     username = None
@@ -138,16 +141,16 @@ def register():
     username = request.form.get("username")
     password = request.form.get("password")
 
-    # Ensure username was submitted
+    # See if username was submitted
     if not username:
         return apology("must provide username", 400)
 
-    # Ensure username isn't taken
+    # See if username isn't taken
     duplicates = db.execute("SELECT username FROM users WHERE username = ?", username)
     if len(duplicates) != 0:
         return apology("this username already exists", 400)
 
-    # Ensure password was submitted and confirmed
+    # See if password was submitted and confirmed
     if not password:
         return apology("must provide password", 400)
     if password != request.form.get("confirmation"):
@@ -172,13 +175,13 @@ def login():
     if request.method == "GET":
         return render_template("login.html")
 
-    # Ensure username and password were submitted
+    # See if username and password were submitted
     if not request.form.get("username"):
         return apology("must provide username", 403)
     if not request.form.get("password"):
         return apology("must provide password", 403)
 
-    # Ensure username exists and password is correct
+    # See if username exists and password is correct
     rows = db.execute("SELECT * FROM users WHERE username = ?", request.form.get("username"))
     if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password")):
         return apology("invalid username and/or password", 403)
@@ -227,6 +230,7 @@ def profile():
         bio_max=BIO_MAX
     )
 
+# The following function was generated with the help of Claude to enhance the profile setup feature by incorporating image upload management
 def save_upload(file):
     """Validate and save uploaded image. Returns the filename if successful, or None if invalid."""
     if not file or file.filename == "":
@@ -241,12 +245,14 @@ def save_upload(file):
     file.save(os.path.join(UPLOAD_FOLDER, filename))
     return filename
 
+# The following function was generated with the help of Claude to enhance the profile setup feature by improving navigation after form submissions
 def back_to_page(default="/profile"):
     """Where to redirect after a form: the hidden 'next' field, but only if it is a page on syncd."""
     page = request.form.get("next") or default
     if not page.startswith("/") or page.startswith("//"):
         page = default
     return redirect(page)
+
 
 @app.route("/photo", methods=["POST"])
 @login_required
@@ -255,6 +261,7 @@ def photo():
     if not filename:
         return apology("Photo must be a jpg, png, webp or gif", 400)
 
+    # The following lines were generated with the help of Claude
     old_photo = db.execute("SELECT photo FROM users WHERE id = ?", session["user_id"])
     if old_photo and old_photo[0]["photo"]:
         old_path = os.path.join(UPLOAD_FOLDER, os.path.basename(old_photo[0]["photo"]))
@@ -322,6 +329,7 @@ def swipecard():
         # Liking from someone's full profile goes back there; from Discover, to the next card
         return back_to_page("/swipecard")
 
+# The following function was generated with the help of Claude to enhance the user profile feature by showing the user other users' profiles in detail
 @app.route("/user/<username>")
 @login_required
 def user_profile(username):
@@ -421,6 +429,7 @@ def music_score(user_a, user_b):
     combined = artists_a | artists_b
     return round(len(shared) / len(combined) * 100)
 
+# The following function was generated with the help of Claude
 def shared_artists(user_a, user_b, limit=3):
     """Names of artists both users listen to, best-ranked first (for "You both like ...")."""
     rows = db.execute(

@@ -1,3 +1,5 @@
+# The following functions were generated with the help of Claude to add the music connection feature
+
 """Connect a Syncd account to Spotify or Apple Music.
 
 Spotify uses the OAuth 2.0 authorization code flow: we send the user to
