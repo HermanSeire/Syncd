@@ -71,6 +71,7 @@ def require_profile_complete():
     if (session.get("user_id")
         and request.endpoint is not None
         and request.endpoint not in SETUP_ALLOWED
+        and request.blueprint != "connection"  # Spotify pages (connection.py) are part of setup
         and not profile_complete(session["user_id"])):
         flash("Finish setting up your profile before using Syncd!")
         return redirect("/profile")
