@@ -465,3 +465,45 @@ a.match {
   gap: 16px;
   padding: 12px 0;
 }
+
+/* Grid of a user's extra photos (profile, swipe card, other people's profiles) */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.photo-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* A link that should look like normal text (name + photo on cards) */
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link:hover h1,
+h1 .card-link:hover {
+  text-decoration: underline;
+}
+
+/* Matches: the chat link takes the normal text style, not bold link style */
+.match a.match-text {
+  font-weight: normal;
+}
+
+.button-profile.small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.match a.button-profile {
+  color: #fff;
+  font-weight: normal;
+}

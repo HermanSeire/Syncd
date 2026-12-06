@@ -5,12 +5,14 @@
 {% block main %}
   {% if user %}
     <div class="card">
-      {% if user.photo %}
-        <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo" width="100">
-      {% else %}
-        <div class="noprofilepic"></div>
-      {% endif %}
-      <h1>{{ user.username }}</h1>
+      <a class="card-link" href="/user/{{ user.username }}">
+        {% if user.photo %}
+          <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo" width="100">
+        {% else %}
+          <div class="noprofilepic"></div>
+        {% endif %}
+        <h1>{{ user.username }}</h1>
+      </a>
       {% if user.score is none %}
         <p class="muted">No music data yet</p>
       {% elif user.score > 0 %}
@@ -22,10 +24,19 @@
         <p class="muted">No shared artists yet</p>
       {% endif %}
       <br>
-      {% if user.bio %}
-        <p class="bio">{{ user.bio }}</p>
+      {% if user.photos %}
+        <div class="photo-grid">
+          {% for filename in user.photos %}
+            <a href="/user/{{ user.username }}"><img src="/static/uploads/{{ filename }}" alt="Photo {{ loop.index }} of {{ user.username }}"></a>
+          {% endfor %}
+        </div>
         <br>
       {% endif %}
+      {% if user.bio %}
+        <p class="bio">{{ user.bio | truncate(300) }}</p>
+      {% endif %}
+      <p><a href="/user/{{ user.username }}">View full profile →</a></p>
+      <br>
       <form action="/swipecard" method="post" class="swipe-buttons">
         <input type="hidden" name="target_id" value="{{ user.id }}">
         <button class="button secondary" name="direction" value="0" type="submit">✕ Pass</button>

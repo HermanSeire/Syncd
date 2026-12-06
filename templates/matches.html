@@ -6,13 +6,16 @@
     <div class="card">
         <h1>Your Matches</h1>
         {% for match in matches %}
-            <a class="match" href="/chat/{{ match.username }}">
-                {% if match.photo %}
-                    <img class="profilepic" src="/static/uploads/{{ match.photo }}" alt="">
-                {% else %}
-                    <div class="noprofilepic"></div>
-                {% endif %}
-                <div class="match-text">
+            <div class="match">
+                {# Photo opens their profile, the rest of the row opens the chat #}
+                <a href="/user/{{ match.username }}" title="View {{ match.username }}'s profile">
+                    {% if match.photo %}
+                        <img class="profilepic" src="/static/uploads/{{ match.photo }}" alt="">
+                    {% else %}
+                        <div class="noprofilepic"></div>
+                    {% endif %}
+                </a>
+                <a class="match-text" href="/chat/{{ match.username }}">
                     <span class="match-name">{{ match.username }}</span>
                     {% if match.last_body %}
                         <span class="match-preview{% if match.unread %} unread{% endif %}">
@@ -21,11 +24,12 @@
                     {% else %}
                         <span class="match-preview">Say hi! 👋</span>
                     {% endif %}
-                </div>
+                </a>
                 {% if match.unread %}
                     <span class="badge">{{ match.unread }}</span>
                 {% endif %}
-            </a>
+                <a class="button-profile small" href="/user/{{ match.username }}">Profile</a>
+            </div>
         {% else %}
             <p>No matches, it's fries bro</p>
         {% endfor %}

@@ -52,7 +52,7 @@ def inject_unread_count():
 
 @app.errorhandler(413)
 def file_too_large(error):
-    return apology("photo must be smaller than 5 MB", 413)
+    return apology("photo must be smaller than 20 MB", 413)
 
 
 @app.after_request
@@ -240,11 +240,11 @@ def save_upload(file):
     file.save(os.path.join(UPLOAD_FOLDER, filename))
     return filename
 
-def back_to_page():
-    """Where to redirect after upload: the hidden 'next' field, but only if it is a page on syncd."""
-    page = request.form.get("next") or "/profile"
+def back_to_page(default="/profile"):
+    """Where to redirect after a form: the hidden 'next' field, but only if it is a page on syncd."""
+    page = request.form.get("next") or default
     if not page.startswith("/") or page.startswith("//"):
-        page = "/profile"
+        page = default
     return redirect(page)
 
 @app.route("/photo", methods=["POST"])
@@ -291,6 +291,7 @@ def swipecard():
         else:
             user = rows[0]
             user["shared"] = shared_artists(session["user_id"], user["id"])
+            user["photos"] = photos_of(user["id"])
             return render_template("swipecard.html", user=user)
     if request.method == "POST":
         target_id = request.form.get("target_id")
@@ -317,7 +318,34 @@ def swipecard():
             liked_back = db.execute("SELECT 1 FROM swipes WHERE swiper_id = ? AND target_id = ? AND direction = 1", target_id, session["user_id"])
             if liked_back:
                 flash("It's a match! You and {} liked each other.".format(target[0]["username"]))
-        return redirect("/swipecard")
+        # Liking from someone's full profile goes back there; from Discover, to the next card
+        return back_to_page("/swipecard")
+
+@app.route("/user/<username>")
+@login_required
+def user_profile(username):
+    """Another user's full profile: all their photos, bio and music."""
+    rows = db.execute("SELECT id, username, bio, photo FROM users WHERE username = ?", username)
+    if len(rows) != 1:
+        return apology("user not found", 404)
+    user = rows[0]
+    me = session["user_id"]
+    if user["id"] == me:
+        return redirect("/profile")
+
+    user["photos"] = photos_of(user["id"])
+    user["score"] = music_score(me, user["id"])
+    user["shared"] = shared_artists(me, user["id"], limit=10)
+    user["top_artists"] = db.execute(
+        "SELECT name FROM user_artists WHERE user_id = ? ORDER BY rank LIMIT 10", user["id"]
+    )
+
+    # What the buttons at the bottom should be: Like/Pass, Message, or nothing
+    swiped = db.execute("SELECT direction FROM swipes WHERE swiper_id = ? AND target_id = ?", me, user["id"])
+    user["swiped"] = swiped[0]["direction"] if swiped else None
+    user["matched"] = is_match(me, user["id"])
+    return render_template("user.html", user=user)
+
 
 @app.route("/matches")
 @login_required
@@ -402,6 +430,11 @@ def shared_artists(user_a, user_b, limit=3):
         user_a, user_b, limit
     )
     return [row["name"] for row in rows]
+
+def photos_of(user_id):
+    """Filenames of a user's extra photos, oldest first."""
+    rows = db.execute("SELECT filename FROM user_photos WHERE user_id = ? ORDER BY id", user_id)
+    return [row["filename"] for row in rows]
 
 def profile_complete(user_id):
     """True when user has a profile photo at least 2 photos and a bio."""

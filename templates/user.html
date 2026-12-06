@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block title %}: {{ user.username }}{% endblock %}
+
+{% block main %}
+    <div class="card">
+        {% if user.photo %}
+            <a href="/static/uploads/{{ user.photo }}" target="_blank">
+                <img class="profilepic" src="/static/uploads/{{ user.photo }}" alt="Profile photo">
+            </a>
+        {% else %}
+            <div class="noprofilepic"></div>
+        {% endif %}
+        <h1>{{ user.username }}</h1>
+
+        {% if user.score is none %}
+            <p class="muted">No music data yet</p>
+        {% elif user.score > 0 %}
+            <p><strong>{{ user.score }}% music match</strong></p>
+            <p class="muted">You both like {{ user.shared | join(", ") }}</p>
+        {% else %}
+            <p class="muted">No shared artists yet</p>
+        {% endif %}
+        <br>
+
+        {% if user.photos %}
+            <h3>Photos</h3>
+            <div class="photo-grid">
+                {% for filename in user.photos %}
+                    <a href="/static/uploads/{{ filename }}" target="_blank">
+                        <img src="/static/uploads/{{ filename }}" alt="Photo {{ loop.index }} of {{ user.username }}">
+                    </a>
+                {% endfor %}
+            </div>
+            <br>
+        {% endif %}
+
+        <h3>About</h3>
+        {% if user.bio %}
+            <p class="bio">{{ user.bio }}</p>
+        {% else %}
+            <p class="muted">No bio yet.</p>
+        {% endif %}
+        <br>
+
+        {% if user.top_artists %}
+            <h3>Top artists</h3>
+            <ol class="artist-list">
+                {% for artist in user.top_artists %}
+                    <li>{{ artist.name }}{% if artist.name in user.shared %} <span class="muted">(you too)</span>{% endif %}</li>
+                {% endfor %}
+            </ol>
+            <br>
+        {% endif %}
+
+        {% if user.matched %}
+            <a class="button" href="/chat/{{ user.username }}">Message</a>
+        {% elif user.swiped is none %}
+            <form action="/swipecard" method="post" class="swipe-buttons">
+                <input type="hidden" name="target_id" value="{{ user.id }}">
+                <input type="hidden" name="next" value="/user/{{ user.username }}">
+                <button class="button secondary" name="direction" value="0" type="submit">✕ Pass</button>
+                <button class="button" name="direction" value="1" type="submit">♥ Like</button>
+            </form>
+        {% elif user.swiped == 1 %}
+            <p class="muted">You liked {{ user.username }}. If they like you back, it's a match!</p>
+        {% else %}
+            <p class="muted">You passed on {{ user.username }}.</p>
+        {% endif %}
+    </div>
+{% endblock %}
